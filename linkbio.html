@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link Bio · Qhuy ios game</title>
+<meta name="description" content="Link bio store: mini app, SMM, proxy, key iOS. Avatar &amp; background animated, admin chỉnh link.">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<style>
+  /* ============ CORE ============ */
+  :root{
+    --a1:#7c5cff;
+    --a2:#22d3ee;
+    --a3:#ff4fd8;
+    --bg:#05060a;
+    --panel:rgba(16,18,28,.72);
+    --text:#e9ecf6;
+    --muted:#9aa3b8;
+    --line:rgba(255,255,255,.09);
+    --radius:20px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    min-height:100dvh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Be Vietnam Pro","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.5;
+    overflow-x:hidden;
+    padding-bottom:40px;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  ::selection{background:var(--a1);color:#fff}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ============ BACKGROUND LAYERS ============ */
+  #bgWrap{position:fixed;inset:0;z-index:-3;overflow:hidden;background:
+     radial-gradient(1200px 700px at 50% -10%, rgba(124,92,255,.18), transparent 60%),
+     radial-gradient(900px 600px at 100% 100%, rgba(34,211,238,.12), transparent 60%),
+     #05060a;}
+  #bgImage{position:fixed;inset:0;z-index:-4;background-size:cover;background-position:center;opacity:0;transition:opacity .8s ease;transform:scale(1.06);animation:bgKen 26s ease-in-out infinite alternate}
+  #bgImage.on{opacity:.34}
+  @keyframes bgKen{from{transform:scale(1.06) translate3d(0,0,0)}to{transform:scale(1.16) translate3d(-1.5%, -1.5%,0)}}
+  .blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:-2;pointer-events:none;will-change:transform}
+  .b1{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle at 30% 30%,var(--a1),transparent 68%);animation:drift1 22s ease-in-out infinite alternate}
+  .b2{width:40vmax;height:40vmax;right:-12vmax;top:16vh;background:radial-gradient(circle at 60% 40%,var(--a2),transparent 68%);animation:drift2 27s ease-in-out infinite alternate}
+  .b3{width:38vmax;height:38vmax;left:24vw;bottom:-18vmax;background:radial-gradient(circle at 50% 50%,var(--a3),transparent 70%);opacity:.32;animation:drift3 31s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate3d(9vmax,6vmax,0) scale(1.15)}}
+  @keyframes drift2{to{transform:translate3d(-8vmax,-5vmax,0) scale(1.2)}}
+  @keyframes drift3{to{transform:translate3d(6vmax,-7vmax,0) scale(.9)}}
+  #fx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .grid-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(circle at 50% 34%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 34%,#000 0%,transparent 72%);
+    opacity:.55}
+  #spotlight{position:fixed;width:520px;height:520px;left:0;top:0;z-index:-1;pointer-events:none;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,92,255,.22),transparent 66%);
+    transform:translate(-50%,-50%);opacity:0;transition:opacity .4s ease}
+  body.has-pointer #spotlight{opacity:1}
+
+  /* ============ LAYOUT ============ */
+  .wrap{max-width:680px;margin:0 auto;padding:34px 18px 10px;position:relative;z-index:2}
+
+  /* ============ HERO ============ */
+  .hero{text-align:center;padding:8px 0 6px}
+  .avatar{position:relative;width:138px;height:138px;margin:0 auto 18px;animation:floatY 6.5s ease-in-out infinite}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .av-halo{position:absolute;inset:-24px;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,92,255,.6),rgba(34,211,238,.22) 45%,transparent 68%);
+    filter:blur(16px);animation:pulseGlow 3.4s ease-in-out infinite;z-index:0}
+  @keyframes pulseGlow{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+  .av-ring{position:absolute;inset:-5px;border-radius:50%;z-index:1;
+    background:conic-gradient(from 0deg,var(--a1),var(--a2),var(--a3),var(--a1));
+    animation:spin 5s linear infinite;
+    -webkit-mask:radial-gradient(circle,transparent 0 63.5%,#000 64%);
+    mask:radial-gradient(circle,transparent 0 63.5%,#000 64%);
+    filter:drop-shadow(0 0 10px rgba(124,92,255,.7))}
+  .av-ring2{position:absolute;inset:-5px;border-radius:50%;z-index:1;opacity:.5;
+    background:conic-gradient(from 180deg,transparent 0 55%,var(--a2) 72%,transparent 88%);
+    animation:spin 8s linear infinite reverse;
+    -webkit-mask:radial-gradient(circle,transparent 0 63.5%,#000 64%);
+    mask:radial-gradient(circle,transparent 0 63.5%,#000 64%)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .av-core{position:absolute;inset:5px;border-radius:50%;overflow:hidden;z-index:3;
+    background:#0b0d15;border:2px solid rgba(255,255,255,.16);
+    box-shadow:inset 0 0 24px rgba(0,0,0,.6),0 12px 34px rgba(0,0,0,.5);
+    transition:transform .45s var(--ease)}
+  .av-core img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar:hover .av-core{transform:scale(1.05)}
+  .av-core::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 42%);
+    mix-blend-mode:overlay;pointer-events:none}
+  .orbit{position:absolute;inset:-13px;z-index:2;animation:spin 9s linear infinite}
+  .orbit span{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--a2);
+    box-shadow:0 0 14px var(--a2),0 0 4px #fff;top:-1px;left:50%;transform:translateX(-50%)}
+  .orbit.two{animation:spin 13s linear infinite reverse}
+  .orbit.two span{background:var(--a3);box-shadow:0 0 14px var(--a3),0 0 4px #fff;top:auto;bottom:-1px}
+  .vdot{position:absolute;right:4px;bottom:6px;z-index:5;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#22d3ee);
+    border:3px solid #080a11;box-shadow:0 4px 14px rgba(34,211,238,.55);font-size:15px;color:#fff}
+  .vdot.hide{display:none}
+  .name{margin:0 0 6px;font-size:clamp(26px,6vw,34px);font-weight:900;letter-spacing:-.5px;
+    background:linear-gradient(100deg,#fff 8%,var(--a1) 38%,var(--a2) 62%,#fff 92%);
+    background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:nameShine 7s linear infinite;line-height:1.2}
+  @keyframes nameShine{to{background-position:250% 0}}
+  .tagline{margin:0 auto;max-width:430px;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .status{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 13px;border-radius:99px;
+    background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28);color:#7ff0ff;font-size:12.5px;font-weight:600}
+  .status i{width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 0 0 rgba(34,211,238,.7);animation:livePulse 1.8s infinite}
+  @keyframes livePulse{70%{box-shadow:0 0 0 8px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+
+  /* ============ SOCIAL ICONS ============ */
+  .socials{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0 6px}
+  .soc{position:relative;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+    background:rgba(255,255,255,.045);border:1px solid var(--line);
+    color:#fff;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s ease,background .35s ease}
+  .soc svg{width:24px;height:24px;fill:currentColor;transition:transform .35s var(--ease);z-index:1}
+  .soc[data-k="zalo"] svg{width:31px;height:auto}
+  .soc::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .35s ease;
+    background:radial-gradient(circle at 50% 120%,var(--soc,#7c5cff),transparent 72%)}
+  .soc::after{content:"";position:absolute;inset:-1px;border-radius:16px;padding:1px;opacity:0;transition:opacity .35s ease;
+    background:linear-gradient(135deg,var(--soc,#7c5cff),#fff3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude}
+  .soc:hover{transform:translateY(-6px) scale(1.06);box-shadow:0 14px 30px -8px var(--soc,#7c5cff)}
+  .soc:hover::before,.soc:hover::after{opacity:1}
+  .soc:hover svg{transform:scale(1.12)}
+  .soc:active{transform:scale(.94)}
+  .soc[data-k="telegram"]{--soc:#29a9eb}
+  .soc[data-k="zalo"]{--soc:#0b84ff}
+  .soc[data-k="tiktok"]{--soc:#ff2d55}
+  .soc[data-k="discord"]{--soc:#5865f2}
+  .soc[data-k="youtube"]{--soc:#ff0033}
+  .soc[data-k="music"]{--soc:#1db954}
+  .soc[data-k="facebook"]{--soc:#1877f2}
+  .soc[data-k="instagram"]{--soc:#e1306c}
+
+  /* ============ LINK SECTIONS ============ */
+  .sec{margin-top:30px;animation:riseIn .7s var(--ease)}
+  .sec:nth-of-type(2){animation-delay:.06s}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 4px 13px}
+  .sec-head h2{margin:0;font-size:13px;letter-spacing:2.4px;text-transform:uppercase;font-weight:800;
+    background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sec-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .sec-head .count{font-size:11px;color:var(--muted);padding:2px 8px;border:1px solid var(--line);border-radius:99px}
+  @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .links{display:flex;flex-direction:column;gap:12px}
+  .link-card{position:relative;display:flex;align-items:center;gap:14px;padding:13px 15px;
+    border-radius:var(--radius);background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.03));
+    border:1px solid var(--line);overflow:hidden;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:transform .4s var(--ease),border-color .4s ease,box-shadow .4s ease,background .4s ease}
+  .link-card::before{content:"";position:absolute;top:0;left:-70%;width:55%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);
+    transform:skewX(-18deg);transition:left .75s var(--ease)}
+  .link-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--a1) 55%,transparent);
+    box-shadow:0 18px 40px -18px rgba(124,92,255,.75),0 0 0 1px rgba(124,92,255,.14) inset}
+  .link-card:hover::before{left:130%}
+  .link-card:active{transform:scale(.985)}
+  .lc-icon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 26%,transparent),color-mix(in srgb,var(--a2) 16%,transparent));
+    border:1px solid rgba(255,255,255,.12);color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -6px rgba(124,92,255,.7);
+    transition:transform .4s var(--ease)}
+  .lc-icon svg{width:23px;height:23px;fill:currentColor}
+  .lc-icon svg[viewBox="0 6.8 24 10.4"]{width:29px;height:auto}
+  .icon-picker button svg[viewBox="0 6.8 24 10.4"]{width:22px;height:auto}
+  .lc-icon svg.stroke{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .link-card:hover .lc-icon{transform:rotate(-7deg) scale(1.07)}
+  .lc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .lc-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.1px}
+  .lc-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lc-badge{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.8px;padding:2px 7px;border-radius:6px;
+    color:#fff;background:linear-gradient(135deg,#ff3d71,#ff8a3d);box-shadow:0 3px 10px -3px rgba(255,61,113,.9)}
+  .lc-badge.new{background:linear-gradient(135deg,var(--a1),var(--a2))}
+  .lc-desc{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lc-arrow{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    color:var(--muted);border:1px solid var(--line);transition:all .35s var(--ease)}
+  .lc-arrow svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .link-card:hover .lc-arrow{color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;transform:rotate(-45deg)}
+  .empty{margin:0;padding:18px;text-align:center;color:var(--muted);font-size:13px;
+    border:1px dashed var(--line);border-radius:var(--radius);background:rgba(255,255,255,.02)}
+
+  .foot{margin:34px 0 8px;text-align:center;color:#5e667d;font-size:11.5px;letter-spacing:.4px}
+  .foot b{color:#8b93aa;font-weight:600}
+
+  /* ============ FLOATING BUTTONS ============ */
+  .fabs{position:fixed;right:16px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:60}
+  .fab{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;border:1px solid var(--line);
+    background:rgba(18,20,30,.72);backdrop-filter:blur(16px);color:#cdd3e6;
+    box-shadow:0 10px 26px -12px rgba(0,0,0,.9);transition:.35s var(--ease)}
+  .fab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .fab:hover{transform:translateY(-3px) scale(1.05);color:#fff;border-color:rgba(124,92,255,.55);
+    box-shadow:0 12px 28px -10px rgba(124,92,255,.85)}
+  .fab.admin{opacity:.42}
+  .fab.admin:hover{opacity:1}
+  .fab.music.playing{color:#8affc1;border-color:rgba(29,185,84,.55);box-shadow:0 0 22px -4px rgba(29,185,84,.85)}
+  .fab.music.playing svg{animation:beat 1.1s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+
+  /* ============ MODAL / PIN ============ */
+  .modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+    background:rgba(3,4,8,.72);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .modal.open{opacity:1;pointer-events:auto}
+  .modal-box{width:100%;max-width:340px;padding:24px 20px;border-radius:24px;
+    background:linear-gradient(180deg,rgba(24,26,38,.96),rgba(13,14,22,.98));border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 40px 90px -30px #000;transform:translateY(18px) scale(.97);transition:transform .35s var(--ease)}
+  .modal.open .modal-box{transform:none}
+  .modal.shake .modal-box{animation:shake .4s ease}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+  .modal-box h3{margin:0 0 4px;font-size:17px;letter-spacing:.2px}
+  .modal-box p{margin:0 0 16px;color:var(--muted);font-size:12.5px}
+  .pin-in{width:100%;padding:13px 15px;border-radius:13px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:#fff;font-size:20px;letter-spacing:9px;text-align:center;outline:none;
+    transition:.25s ease}
+  .pin-in:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
+  .modal-acts{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:#dbe0ee;font-size:13.5px;font-weight:600;transition:.25s ease}
+  .btn:hover{background:rgba(255,255,255,.1)}
+  .btn.primary{background:linear-gradient(135deg,var(--a1),var(--a2));border:0;color:#fff;box-shadow:0 10px 24px -10px var(--a1)}
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn.danger{background:rgba(255,61,113,.14);border-color:rgba(255,61,113,.4);color:#ff9db8}
+
+  /* ============ ADMIN PANEL ============ */
+  #adminPanel{position:fixed;top:0;right:0;height:100dvh;width:min(430px,100%);z-index:110;
+    display:flex;flex-direction:column;background:rgba(9,10,16,.94);
+    backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+    border-left:1px solid rgba(255,255,255,.09);box-shadow:-30px 0 80px -20px #000;
+    transform:translateX(104%);transition:transform .5s var(--ease)}
+  #adminPanel.open{transform:none}
+  .ap-head{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+  .ap-head .dot{width:9px;height:9px;border-radius:50%;background:var(--a1);box-shadow:0 0 12px var(--a1)}
+  .ap-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.3px;flex:1}
+  .ap-x{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);
+    background:transparent;color:#b9c0d4;font-size:17px;transition:.25s}
+  .ap-x:hover{background:rgba(255,255,255,.08);color:#fff}
+  .ap-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .ap-tab{flex:1;min-width:74px;padding:9px 6px;border-radius:11px;border:1px solid transparent;
+    background:rgba(255,255,255,.04);color:var(--muted);font-size:12px;font-weight:700;transition:.28s ease;white-space:nowrap}
+  .ap-tab.active{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(34,211,238,.22));
+    border-color:rgba(124,92,255,.5);box-shadow:0 6px 18px -10px var(--a1)}
+  .ap-body{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
+  .pane{display:none}
+  .pane.active{display:block;animation:fadeUp .34s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+    color:#8f98b0;margin-bottom:6px}
+  .field input[type=text],.field input[type=url],.field input[type=password],.field input[type=number],.field select,.field textarea{
+    width:100%;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:#eaeef9;font-size:13.5px;outline:none;transition:.22s ease}
+  .field textarea{resize:vertical;min-height:88px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+  .field .hint{font-size:11px;color:#6f7891;margin-top:5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .color-row{display:flex;align-items:center;gap:10px}
+  .color-row input[type=color]{width:44px;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
+  .color-row input[type=text]{flex:1}
+  .switch{position:relative;width:44px;height:25px;border-radius:99px;background:rgba(255,255,255,.12);
+    border:1px solid var(--line);transition:.3s ease;flex:0 0 auto;padding:0}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;
+    background:#7d8499;transition:.3s var(--ease)}
+  .switch.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+  .switch.on::after{left:21px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}
+  .adm-list{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+  .adm-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line)}
+  .adm-item .ai{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(124,92,255,.16);color:#c9c2ff}
+  .adm-item .ai svg{width:17px;height:17px;fill:currentColor}
+  .adm-item .ai svg.stroke{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .adm-item .am{flex:1;min-width:0}
+  .adm-item .am strong{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adm-item .am small{display:block;font-size:10.5px;color:#7c8399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adm-item .am .tag{display:inline-block;font-size:9px;padding:1px 5px;border-radius:4px;margin-right:4px;
+    background:rgba(34,211,238,.15);color:#7fe6f7;vertical-align:1px}
+  .adm-acts{display:flex;gap:3px;flex:0 0 auto}
+  .adm-acts button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:transparent;
+    color:#939bb2;font-size:12px;display:grid;place-items:center;transition:.2s}
+  .adm-acts button:hover{background:rgba(255,255,255,.1);color:#fff}
+  .adm-acts button.del:hover{background:rgba(255,61,113,.2);color:#ff8aa8;border-color:rgba(255,61,113,.4)}
+  .icon-picker{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:6px}
+  .icon-picker button{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+    color:#a9b1c7;display:grid;place-items:center;transition:.2s}
+  .icon-picker button svg{width:16px;height:16px;fill:currentColor}
+  .icon-picker button svg.stroke{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .icon-picker button:hover{background:rgba(255,255,255,.1);color:#fff}
+  .icon-picker button.sel{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-color:transparent;
+    box-shadow:0 6px 16px -8px var(--a1)}
+  .form-box{padding:13px;border-radius:15px;background:rgba(124,92,255,.06);border:1px dashed rgba(124,92,255,.32);margin-bottom:16px}
+  .form-box h4{margin:0 0 10px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#b3aaff}
+  .form-row{display:flex;gap:8px;margin-top:10px}
+  .soc-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px 11px;padding:11px 12px;border-radius:13px;margin-bottom:9px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line)}
+  .soc-row .si{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+    color:#fff;background:rgba(255,255,255,.06)}
+  .soc-row .si svg{width:19px;height:19px;fill:currentColor}
+  .soc-row .si svg[viewBox="0 6.8 24 10.4"]{width:25px;height:auto}
+  .soc-row .sn{flex:1 1 110px;min-width:0}
+  .soc-row .sn b{display:block;font-size:12.5px;font-weight:700}
+  .soc-row .sn small{display:block;font-size:10px;color:#7c8399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .soc-row .url-in{flex:1 0 100%;width:100%;margin-top:1px;padding:7px 9px;border-radius:8px;font-size:11px;
+    background:rgba(0,0,0,.28);border:1px solid var(--line);color:#c9d0e3;outline:none}
+  .soc-row .url-in:focus{border-color:var(--a1)}
+  .ap-foot{padding:11px 16px;border-top:1px solid var(--line);font-size:10.5px;color:#666e85;line-height:1.5}
+
+  /* ============ TOAST ============ */
+  #toast{position:fixed;left:50%;bottom:26px;z-index:200;transform:translateX(-50%) translateY(90px);
+    padding:11px 20px;border-radius:99px;background:rgba(20,22,32,.95);border:1px solid var(--line);
+    color:#e7ebf6;font-size:12.5px;font-weight:600;box-shadow:0 16px 40px -16px #000;
+    opacity:0;transition:.42s var(--ease);pointer-events:none;backdrop-filter:blur(14px);max-width:88vw;text-align:center}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:520px){
+    .wrap{padding:26px 14px 8px}
+    .avatar{width:118px;height:118px}
+    .socials{gap:9px}
+    .soc{width:47px;height:47px;border-radius:14px}
+    .soc svg{width:21px;height:21px}
+    .link-card{padding:11px 12px;gap:11px}
+    .lc-icon{width:43px;height:43px;border-radius:12px}
+    .lc-icon svg{width:21px;height:21px}
+    .lc-title{font-size:14px}
+    .lc-desc{font-size:11.5px}
+    .fabs{right:12px;bottom:14px}
+    body{padding-bottom:104px}
+    .fab{width:44px;height:44px;border-radius:14px}
+    #adminPanel{width:100%;border-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.15s !important}
+  }
+</style>
+</head>
+<body>
+<div id="bgWrap"></div>
+<div id="bgImage"></div>
+<span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+<canvas id="fx"></canvas>
+<div class="grid-overlay"></div>
+<div id="spotlight"></div>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="avatar" id="avatarBox">
+      <div class="av-halo"></div>
+      <div class="av-ring"></div>
+      <div class="av-ring2"></div>
+      <div class="orbit"><span></span></div>
+      <div class="orbit two"><span></span></div>
+      <div class="av-core"><img id="avatarImg" alt="avatar"></div>
+      <div class="vdot" id="vdot">✓</div>
+    </div>
+    <h1 class="name" id="pName">Qhuy ios game</h1>
+    <p class="tagline" id="pTagline">iOS Game · Mini App · SMM · Proxy</p>
+    <div class="status"><i></i><span id="pStatus">Đang hoạt động</span></div>
+    <div class="socials" id="socials"></div>
+  </header>
+
+  <section class="sec" id="secProducts">
+    <div class="sec-head"><h2>Sản phẩm</h2><span class="line"></span><span class="count" id="cntProducts">0</span></div>
+    <div class="links" id="linksProducts"></div>
+  </section>
+
+  <section class="sec" id="secServices">
+    <div class="sec-head"><h2>Dịch vụ</h2><span class="line"></span><span class="count" id="cntServices">0</span></div>
+    <div class="links" id="linksServices"></div>
+  </section>
+
+  <footer class="foot">© <span id="year">2026</span> <b id="footName">Qhuy ios game</b> · Link Bio</footer>
+</main>
+
+<div class="fabs">
+  <button class="fab music" id="fabMusic" aria-label="Nhạc nền">
+    <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  </button>
+  <button class="fab admin" id="fabAdmin" aria-label="Quản trị">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .33 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.6 1.6 0 0 0 15 19.4a1.6 1.6 0 0 0-1 1.47V21a2 2 0 1 1-4 0v-.09a1.6 1.6 0 0 0-1-1.47 1.6 1.6 0 0 0-1.77.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.47-1H3a2 2 0 1 1 0-4h.09A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.33-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9 4.6 1.6 1.6 0 0 0 10 3.13V3a2 2 0 1 1 4 0v.09a1.6 1.6 0 0 0 1 1.47 1.6 1.6 0 0 0 1.77-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.6 1.6 0 0 0 19.4 9v.09a1.6 1.6 0 0 0 1.47 1H21a2 2 0 1 1 0 4h-.09a1.6 1.6 0 0 0-1.51 1z"/></svg>
+  </button>
+</div>
+
+<div class="modal" id="pinModal">
+  <div class="modal-box">
+    <h3>Đăng nhập quản trị</h3>
+    <p>Nhập mã PIN để chỉnh hồ sơ, liên kết và icon ứng dụng.</p>
+    <input class="pin-in" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
+    <div class="modal-acts">
+      <button class="btn" id="pinCancel">Huỷ</button>
+      <button class="btn primary" id="pinOk">Vào</button>
+    </div>
+  </div>
+</div>
+
+<aside id="adminPanel">
+  <div class="ap-head">
+    <span class="dot"></span>
+    <h2>Admin · Link Bio</h2>
+    <button class="ap-x" id="apClose" aria-label="Đóng">✕</button>
+  </div>
+  <div class="ap-tabs">
+    <button class="ap-tab active" data-tab="profile">Hồ sơ</button>
+    <button class="ap-tab" data-tab="links">Liên kết</button>
+    <button class="ap-tab" data-tab="apps">Ứng dụng</button>
+    <button class="ap-tab" data-tab="settings">Cài đặt</button>
+  </div>
+
+  <div class="ap-body">
+    <!-- PROFILE -->
+    <div class="pane active" id="pane-profile">
+      <div class="field">
+        <label>Ảnh đại diện</label>
+        <div class="grid2">
+          <label class="btn" style="display:grid;place-items:center;padding:10px;font-size:12px">Tải ảnh lên
+            <input type="file" id="avFile" accept="image/*" hidden>
+          </label>
+          <button class="btn" id="avClear" style="font-size:12px">Dùng avatar mặc định</button>
+        </div>
+        <input type="url" id="avUrl" placeholder="Hoặc dán URL ảnh https://..." style="margin-top:9px">
+        <div class="hint">Ảnh nhỏ hơn 1.5MB sẽ lưu trực tiếp vào trình duyệt.</div>
+      </div>
+      <div class="field">
+        <label>Tên hiển thị</label>
+        <input type="text" id="fName" maxlength="42" placeholder="Hữu Tiến">
+      </div>
+      <div class="field">
+        <label>Mô tả ngắn</label>
+        <input type="text" id="fTagline" maxlength="120" placeholder="Store · Mini App · SMM · Proxy iOS">
+      </div>
+      <div class="field">
+        <label>Trạng thái</label>
+        <input type="text" id="fStatus" maxlength="40" placeholder="Đang hoạt động">
+      </div>
+      <div class="field">
+        <label>Màu chủ đạo</label>
+        <div class="grid2">
+          <div class="color-row"><input type="color" id="c1"><input type="text" id="c1t" placeholder="#7c5cff"></div>
+          <div class="color-row"><input type="color" id="c2"><input type="text" id="c2t" placeholder="#22d3ee"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nền</label>
+        <select id="bgMode">
+          <option value="aurora">Aurora + hạt sáng (mặc định)</option>
+          <option value="mesh">Mesh tối giản</option>
+          <option value="image">Ảnh nền của bạn</option>
+        </select>
+        <input type="url" id="bgUrl" placeholder="URL ảnh nền https://..." style="margin-top:9px">
+      </div>
+      <div class="field">
+        <label>Hiệu ứng avatar</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)">
+          <span style="font-size:12.5px;color:#c3cade">Vòng xoay · halo · quỹ đạo</span>
+          <button class="switch on" id="swFx" aria-label="Bật tắt hiệu ứng"></button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nhạc nền</label>
+        <input type="url" id="fMusic" placeholder="URL file mp3 https://...">
+        <input type="text" id="fMusicName" placeholder="Tên bài hát" style="margin-top:9px">
+      </div>
+    </div>
+
+    <!-- LINKS -->
+    <div class="pane" id="pane-links">
+      <div class="form-box">
+        <h4 id="lfTitleHeading">Thêm liên kết mới</h4>
+        <div class="field" style="margin-bottom:10px">
+          <label>Icon</label>
+          <div class="icon-picker" id="iconPicker"></div>
+        </div>
+        <div class="field" style="margin-bottom:10px"><label>Tiêu đề</label><input type="text" id="lfTitle" maxlength="60" placeholder="HỆ THỐNG TẠO MINI APP"></div>
+        <div class="field" style="margin-bottom:10px"><label>Mô tả / domain</label><input type="text" id="lfDesc" maxlength="80" placeholder="miniapp.huutien.store"></div>
+        <div class="field" style="margin-bottom:10px"><label>URL</label><input type="url" id="lfUrl" placeholder="https://..."></div>
+        <div class="grid2">
+          <div class="field" style="margin-bottom:10px"><label>Nhóm</label>
+            <select id="lfGroup"><option value="products">Sản phẩm</option><option value="services">Dịch vụ</option></select>
+          </div>
+          <div class="field" style="margin-bottom:10px"><label>Nhãn</label>
+            <select id="lfBadge"><option value="">Không</option><option value="HOT">HOT</option><option value="MỚI">MỚI</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <button class="btn primary" id="lfSave">Lưu liên kết</button>
+          <button class="btn" id="lfCancel">Huỷ</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:4px 2px 9px">
+        <span style="font-size:11px;letter-spacing:1px;color:#8f98b0;text-transform:uppercase;font-weight:700">Danh sách liên kết</span>
+        <span style="font-size:10.5px;color:#6f7891" id="linksCount"></span>
+      </div>
+      <div class="adm-list" id="admLinks"></div>
+    </div>
+
+    <!-- APPS -->
+    <div class="pane" id="pane-apps">
+      <p style="margin:0 0 14px;font-size:12px;color:#8f98b0;line-height:1.6">Bật icon và dán link. Icon tắt sẽ ẩn khỏi trang.</p>
+      <div id="socialRows"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="pane" id="pane-settings">
+      <div class="field">
+        <label>Đổi mã PIN</label>
+        <input type="password" id="newPin" inputmode="numeric" maxlength="8" placeholder="PIN mới (tối thiểu 4 số)">
+        <div class="hint">PIN hiện tại chỉ lưu trên trình duyệt này.</div>
+      </div>
+      <div class="form-row" style="margin-bottom:18px">
+        <button class="btn primary" id="savePin">Cập nhật PIN</button>
+      </div>
+      <div class="field">
+        <label>Sao lưu cấu hình</label>
+        <div class="form-row" style="margin-top:0">
+          <button class="btn" id="expJson">Xuất JSON</button>
+          <button class="btn" id="impJson">Nhập JSON</button>
+        </div>
+        <div class="hint" style="margin-bottom:10px">Bản xuất bản: file HTML đã chốt sẵn cấu hình hiện tại, đem upload lên host là khách thấy đúng như ba đang thấy.</div>
+        <button class="btn primary" id="expHtml" style="width:100%">Xuất HTML để đăng web</button>
+        <textarea id="jsonArea" placeholder='{"profile":{...},"links":[...]}'></textarea>
+        <div class="hint">Dán JSON đã sao lưu rồi bấm Nhập JSON để phục hồi.</div>
+      </div>
+      <div class="form-row">
+        <button class="btn danger" id="resetAll">Khôi phục mặc định</button>
+      </div>
+    </div>
+  </div>
+  <div class="ap-foot">Dữ liệu lưu tại localStorage của trình duyệt này · PIN mặc định: <b>1234</b></div>
+</aside>
+
+<div id="toast"></div>
+<audio id="audio" loop preload="none"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================ ICONS ============================ */
+  const BRAND = {
+    telegram:'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+    zalo:'M12.49 10.2722v-.4496h1.3467v6.3218h-.7704a.576.576 0 01-.5763-.5729l-.0006.0005a3.273 3.273 0 01-1.9372.6321c-1.8138 0-3.2844-1.4697-3.2844-3.2823 0-1.8125 1.4706-3.2822 3.2844-3.2822a3.273 3.273 0 011.9372.6321l.0006.0005zM6.9188 7.7896v.205c0 .3823-.051.6944-.2995 1.0605l-.03.0343c-.0542.0615-.1815.206-.2421.2843L2.024 14.8h4.8948v.7682a.5764.5764 0 01-.5767.5761H0v-.3622c0-.4436.1102-.6414.2495-.8476L4.8582 9.23H.1922V7.7896h6.7266zm8.5513 8.3548a.4805.4805 0 01-.4803-.4798v-7.875h1.4416v8.3548H15.47zM20.6934 9.6C22.52 9.6 24 11.0807 24 12.9044c0 1.8252-1.4801 3.306-3.3066 3.306-1.8264 0-3.3066-1.4808-3.3066-3.306 0-1.8237 1.4802-3.3044 3.3066-3.3044zm-10.1412 5.253c1.0675 0 1.9324-.8645 1.9324-1.9312 0-1.065-.865-1.9295-1.9324-1.9295s-1.9324.8644-1.9324 1.9295c0 1.0667.865 1.9312 1.9324 1.9312zm10.1412-.0033c1.0737 0 1.945-.8707 1.945-1.9453 0-1.073-.8713-1.9436-1.945-1.9436-1.0753 0-1.945.8706-1.945 1.9436 0 1.0746.8697 1.9453 1.945 1.9453z',
+    tiktok:'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+    discord:'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z',
+    youtube:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+    spotify:'M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z',
+    facebook:'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+    instagram:'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077'
+  };
+
+  const STROKE_ICONS = {
+    shop:'M3 9h18M5.5 9V6.5A1.5 1.5 0 0 1 7 5h10a1.5 1.5 0 0 1 1.5 1.5V9M4.4 9l1.1 9.4A2 2 0 0 0 7.5 20h9a2 2 0 0 0 2-1.6L19.6 9M9.5 13h5',
+    code:'M9 8l-4 4 4 4M15 8l4 4-4 4',
+    key:'M15.8 3.2a5 5 0 0 1 4.9 6.5 5 5 0 0 1-6.6 3.4L4.6 21.6H2.4V18l9.9-9.5a5 5 0 0 1 3.5-5.3zM16.5 7.4h.01',
+    cloud:'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.5 3.5 3.5 0 0 0 7 18z',
+    shield:'M12 3l7.5 3v6c0 4.6-3.2 7.7-7.5 9-4.3-1.3-7.5-4.4-7.5-9V6L12 3z',
+    rocket:'M13.5 4.5c3 1.2 5.5 4 6 7.5-3.5-.3-6.3-2.4-7.5-5.2M6 14l4 4M5 19l4-4M9 15l-4.5 4.5',
+    gift:'M4 10h16v10H4zM2.5 6.5h19V10h-19zM12 10v10',
+    giftbow:'M8.6 6.4A2.4 2.4 0 1 1 12 8.8a2.4 2.4 0 1 1 3.4-2.4',
+    gem:'M6 4h12l3 6-9 10L3 10zM3 10h18M9 4l-3 6 6 10 6-10-3-6',
+    bolt:'M13.5 2 4 14h6l-1.5 8L19 10h-6l.5-8z',
+    globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.8 2.8 2.8 15.2 0 18M12 3c-2.8 2.8-2.8 15.2 0 18',
+    support:'M4.5 14v-2a7.5 7.5 0 0 1 15 0v2M4 13.5A1.8 1.8 0 0 1 5.8 12H7v6H5.8A1.8 1.8 0 0 1 4 16.2zM20 13.5A1.8 1.8 0 0 0 18.2 12H17v6h1.2A1.8 1.8 0 0 0 20 16.2z',
+    link:'M10.5 13.5a4.5 4.5 0 0 0 6.4 0l1.9-1.9a4.5 4.5 0 0 0-6.4-6.4l-1 1M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-1.9 1.9a4.5 4.5 0 0 0 6.4 6.4l1-1',
+    wallet:'M3.5 8.5h17V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19zM3.5 8.5 4.8 5.2A1.5 1.5 0 0 1 6.2 4.3h11.3M16.5 13.5h2',
+    film:'M4 4.5h16v15H4zM4 9h16M4 15h16M8.5 9v6l5-3z',
+    music:'M9 17V6l10-2v11M9 17a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0zM19 15a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0z',
+    star:'M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9L6.6 20.4l1-6.1L3.2 10l6.1-.9z',
+    game:'M7.5 8h9a5 5 0 0 1 0 10c-2 0-2.8-1.8-4.5-1.8S9.5 18 7.5 18a5 5 0 0 1 0-10zM8 12v2M7 13h2M15.5 12.5v.01M17 14v.01',
+    crown:'M3.5 18.5 2 8l5 4 5-7 5 7 5-4-1.5 10.5z',
+    download:'M12 3v12M7.5 11l4.5 4.5 4.5-4.5M4 20h16',
+    user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c0-3.6 3.4-6.2 7.5-6.2s7.5 2.6 7.5 6.2',
+    cart:'M3 4h2.5l2.2 11h10.1M8 19a1.4 1.4 0 1 0 0 .01M18 19a1.4 1.4 0 1 0 0 .01M6.2 8h13.3l-1.6 7H7.8'
+  };
+
+  const ICON_LABELS = {shop:'Sản phẩm',code:'Code',key:'Key',cloud:'Cloud',shield:'Proxy',rocket:'Boost',gift:'Quà tặng',gem:'Premium',bolt:'SMM',globe:'Web',support:'Hỗ trợ',link:'Link',wallet:'Ví',film:'Video',music:'Nhạc',star:'Sao',game:'Game',crown:'VIP',download:'Tải',user:'User',cart:'Giỏ',telegram:'Telegram',zalo:'Zalo',tiktok:'TikTok',discord:'Discord',youtube:'YouTube',spotify:'Spotify',facebook:'Facebook',instagram:'Instagram'};
+
+  function iconSVG(name){
+    if(name==='zalo') return '<svg viewBox="0 6.8 24 10.4" aria-hidden="true"><path d="'+BRAND[name]+'"/></svg>';
+    if(BRAND[name]) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BRAND[name]+'"/></svg>';
+    const p = STROKE_ICONS[name] || STROKE_ICONS.link;
+    return '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>';
+  }
+
+  /* ============================ DEFAULT STATE ============================ */
+  const KEY = 'linkbio_state_v1';
+  const DEFAULT_STATE = {
+    profile:{
+      name:'Qhuy ios game',
+      tagline:'iOS Game · Mini App · SMM · Proxy',
+      status:'Đang hoạt động',
+      avatar:'',
+      a1:'#7c5cff',
+      a2:'#22d3ee',
+      bgMode:'aurora',
+      bgUrl:'',
+      fx:true,
+      music:'',
+      musicName:'Nhạc nền'
+    },
+    socials:{
+      telegram:{on:true, url:'https://t.me/huutien'},
+      zalo:{on:true, url:'https://zalo.me/0000000000'},
+      tiktok:{on:true, url:'https://www.tiktok.com/@huutien'},
+      discord:{on:true, url:'https://discord.gg/huutien'},
+      youtube:{on:true, url:'https://youtube.com/@huutien'},
+      music:{on:true, url:'https://open.spotify.com'},
+      facebook:{on:false, url:''},
+      instagram:{on:false, url:''}
+    },
+    links:[
+      {id:'l1',group:'products',title:'HỆ THỐNG TẠO MINI APP',desc:'miniapp.huutien.store',url:'https://miniapp.huutien.store',icon:'code',badge:'HOT'},
+      {id:'l2',group:'products',title:'SMM TĂNG TƯƠNG TÁC',desc:'huutien.xyz',url:'https://huutien.xyz',icon:'bolt',badge:''},
+      {id:'l3',group:'products',title:'APEX IPA',desc:'ipa.apexproxy.store',url:'https://ipa.apexproxy.store',icon:'gem',badge:'MỚI'},
+      {id:'l4',group:'services',title:'APEX PROXY',desc:'apexproxy.store',url:'https://apexproxy.store',icon:'shield',badge:''},
+      {id:'l5',group:'services',title:'SERVER KEY IOS',desc:'server.huutien.store',url:'https://server.huutien.store',icon:'key',badge:''},
+      {id:'l6',group:'services',title:'NHẬN CODE WEBSITE THEO Y/C',desc:'Liên hệ Telegram',url:'https://t.me/huutien',icon:'support',badge:''}
+    ],
+    pin:'1234'
+  };
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const $ = (s,r)=> (r||document).querySelector(s);
+  const el = id => document.getElementById(id);
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  let state = load();
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return clone(DEFAULT_STATE);
+      const p = JSON.parse(raw);
+      const base = clone(DEFAULT_STATE);
+      base.profile = Object.assign(base.profile, p.profile||{});
+      base.socials = Object.assign(base.socials, p.socials||{});
+      base.links = Array.isArray(p.links) ? p.links.map(normalizeLink) : base.links;
+      base.pin = p.pin || base.pin;
+      return base;
+    }catch(e){ return clone(DEFAULT_STATE); }
+  }
+  function normalizeLink(l,i){
+    return {
+      id: l.id || ('l'+Date.now()+i),
+      group: l.group==='services' ? 'services':'products',
+      title: String(l.title||'Liên kết'),
+      desc: String(l.desc||''),
+      url: String(l.url||'#'),
+      icon: l.icon && (ICON_LABELS[l.icon]) ? l.icon : 'link',
+      badge: l.badge==='HOT'||l.badge==='MỚI' ? l.badge : ''
+    };
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast('Bộ nhớ trình duyệt đầy, hãy dùng ảnh nhỏ hơn'); } }
+
+  /* ============================ TOAST ============================ */
+  let toastTimer;
+  function toast(msg){
+    const t = el('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+  }
+
+  /* ============================ FALLBACK AVATAR ============================ */
+  function fallbackAvatar(name){
+    const letter = (name||'H').trim().charAt(0).toUpperCase() || 'H';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+ (state.profile.a1||'#7c5cff') +'"/><stop offset="1" stop-color="'+ (state.profile.a2||'#22d3ee') +'"/></linearGradient></defs><rect width="240" height="240" fill="url(#g)"/><text x="120" y="152" font-family="system-ui,sans-serif" font-size="112" font-weight="800" fill="#ffffff" text-anchor="middle">'+letter.replace(/[<>&]/g,'')+'</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  /* ============================ RENDER PUBLIC ============================ */
+  function renderTheme(){
+    const p = state.profile;
+    document.documentElement.style.setProperty('--a1', p.a1||'#7c5cff');
+    document.documentElement.style.setProperty('--a2', p.a2||'#22d3ee');
+
+    const bgi = el('bgImage');
+    if(p.bgMode==='image' && p.bgUrl){
+      bgi.style.backgroundImage = 'url("'+ p.bgUrl.replace(/"/g,'') +'")';
+      bgi.classList.add('on');
+    }else{
+      bgi.classList.remove('on');
+      bgi.style.backgroundImage = 'none';
+    }
+    document.body.classList.toggle('mesh-only', p.bgMode==='mesh');
+    el('avatarBox').style.animationPlayState = p.fx ? 'running' : 'paused';
+    el('avatarBox').classList.toggle('no-fx', !p.fx);
+  }
+
+  function renderProfile(){
+    const p = state.profile;
+    el('pName').textContent = p.name || 'Link Bio';
+    el('pTagline').textContent = p.tagline || '';
+    el('pTagline').style.display = p.tagline ? '' : 'none';
+    el('pStatus').textContent = p.status || 'Đang hoạt động';
+    el('footName').textContent = p.name || 'Link Bio';
+    el('year').textContent = new Date().getFullYear();
+
+    const img = el('avatarImg');
+    img.src = p.avatar || fallbackAvatar(p.name);
+    img.alt = (p.name||'avatar');
+
+    el('vdot').classList.toggle('hide', !p.avatar);
+  }
+
+  function renderSocials(){
+    const box = el('socials');
+    box.innerHTML = '';
+    const order = ['telegram','zalo','tiktok','discord','youtube','music','facebook','instagram'];
+    order.forEach(k=>{
+      const s = state.socials[k];
+      if(!s || !s.on || !s.url) return;
+      const a = document.createElement('a');
+      a.className = 'soc';
+      a.dataset.k = k;
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', ICON_LABELS[k]||k);
+      a.innerHTML = iconSVG(k);
+      box.appendChild(a);
+    });
+    box.style.display = box.children.length ? '' : 'none';
+  }
+
+  function linkCard(l){
+    const a = document.createElement('a');
+    a.className = 'link-card';
+    a.href = l.url || '#';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    const badge = l.badge ? '<em class="lc-badge'+(l.badge==='MỚI'?' new':'')+'">'+esc(l.badge)+'</em>' : '';
+    a.innerHTML =
+      '<span class="lc-icon">'+ iconSVG(l.icon) +'</span>'+
+      '<span class="lc-body">'+
+        '<span class="lc-title"><span>'+esc(l.title)+'</span>'+badge+'</span>'+
+        '<span class="lc-desc">'+esc(l.desc || l.url)+'</span>'+
+      '</span>'+
+      '<span class="lc-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+    return a;
+  }
+
+  function renderLinks(){
+    const groups = {products:[], services:[]};
+    state.links.forEach(l=>{ groups[l.group].push(l); });
+    ['products','services'].forEach(g=>{
+      const target = g==='products' ? el('linksProducts') : el('linksServices');
+      const sec = g==='products' ? el('secProducts') : el('secServices');
+      const cnt = g==='products' ? el('cntProducts') : el('cntServices');
+      const arr = groups[g];
+      target.innerHTML = '';
+      arr.forEach(l=> target.appendChild(linkCard(l)));
+      cnt.textContent = arr.length;
+      sec.style.display = arr.length ? '' : 'none';
+      if(!arr.length){
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'Chưa có liên kết nào trong nhóm này.';
+        target.appendChild(p);
+      }
+    });
+  }
+
+  function renderAll(){
+    renderTheme();
+    renderProfile();
+    renderSocials();
+    renderLinks();
+  }
+
+  /* ============================ ADMIN: TABS ============================ */
+  document.querySelectorAll('.ap-tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      document.querySelectorAll('.ap-tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      const pane = el('pane-'+t.dataset.tab);
+      if(pane) pane.classList.add('active');
+      if(t.dataset.tab==='links') renderAdminLinks();
+      if(t.dataset.tab==='apps') renderSocialRows();
+    });
+  });
+
+  /* ============================ ADMIN: PROFILE ============================ */
+  function syncProfileInputs(){
+    const p = state.profile;
+    el('fName').value = p.name||'';
+    el('fTagline').value = p.tagline||'';
+    el('fStatus').value = p.status||'';
+    el('avUrl').value = p.avatar && p.avatar.startsWith('http') ? p.avatar : '';
+    el('c1').value = p.a1||'#7c5cff'; el('c1t').value = p.a1||'#7c5cff';
+    el('c2').value = p.a2||'#22d3ee'; el('c2t').value = p.a2||'#22d3ee';
+    el('bgMode').value = p.bgMode||'aurora';
+    el('bgUrl').value = p.bgUrl||'';
+    el('fMusic').value = p.music||'';
+    el('fMusicName').value = p.musicName||'';
+    el('swFx').classList.toggle('on', !!p.fx);
+  }
+
+  function bindProfile(){
+    const upd = (k, v)=>{ state.profile[k]=v; save(); renderTheme(); renderProfile(); };
+
+    el('fName').addEventListener('input', e=>{
+      state.profile.name = e.target.value; save(); renderProfile(); renderTheme();
+    });
+    el('fTagline').addEventListener('input', e=>{
+      state.profile.tagline = e.target.value; save(); renderProfile();
+    });
+    el('fStatus').addEventListener('input', e=>{
+      state.profile.status = e.target.value; save(); renderProfile();
+    });
+    el('avUrl').addEventListener('change', e=>{
+      state.profile.avatar = e.target.value.trim(); save(); renderTheme(); renderProfile(); toast('Đã cập nhật avatar');
+    });
+    el('c1').addEventListener('input', e=>{ state.profile.a1=e.target.value; el('c1t').value=e.target.value; save(); renderTheme(); });
+    el('c1t').addEventListener('change', e=>{ if(/^#[0-9a-f]{3,8}$/i.test(e.target.value)){ state.profile.a1=e.target.value; el('c1').value=e.target.value; save(); renderTheme(); } });
+    el('c2').addEventListener('input', e=>{ state.profile.a2=e.target.value; el('c2t').value=e.target.value; save(); renderTheme(); });
+    el('c2t').addEventListener('change', e=>{ if(/^#[0-9a-f]{3,8}$/i.test(e.target.value)){ state.profile.a2=e.target.value; el('c2').value=e.target.value; save(); renderTheme(); } });
+    el('bgMode').addEventListener('change', e=>{ state.profile.bgMode=e.target.value; save(); renderTheme(); });
+    el('bgUrl').addEventListener('change', e=>{ state.profile.bgUrl=e.target.value.trim(); save(); renderTheme(); });
+    el('fMusic').addEventListener('change', e=>{ state.profile.music=e.target.value.trim(); setupAudio(); save(); });
+    el('fMusicName').addEventListener('input', e=>{ state.profile.musicName=e.target.value; save(); });
+
+    el('swFx').addEventListener('click', ()=>{
+      state.profile.fx = !state.profile.fx;
+      el('swFx').classList.toggle('on', state.profile.fx);
+      save(); renderTheme();
+    });
+
+    el('avFile').addEventListener('change', e=>{
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      if(f.size > 1.5*1024*1024){ toast('Ảnh quá 1.5MB, hãy nén nhỏ hơn'); e.target.value=''; return; }
+      const r = new FileReader();
+      r.onload = ()=>{ state.profile.avatar = r.result; save(); renderTheme(); renderProfile(); toast('Đã tải avatar lên'); };
+      r.readAsDataURL(f);
+    });
+    el('avClear').addEventListener('click', ()=>{
+      state.profile.avatar=''; el('avUrl').value=''; save(); renderTheme(); renderProfile(); toast('Đã dùng avatar mặc định');
+    });
+  }
+
+  /* ============================ ADMIN: LINKS ============================ */
+  let editingId = null;
+  let pickedIcon = 'link';
+
+  function buildIconPicker(){
+    const box = el('iconPicker');
+    box.innerHTML='';
+    const names = ['code','bolt','gem','shield','key','support','shop','cart','rocket','gift','cloud','globe','wallet','film','music','star','game','crown','download','user','link','telegram','zalo','tiktok','discord','youtube','spotify','facebook'];
+    names.forEach(n=>{
+      const b = document.createElement('button');
+      b.type='button';
+      b.title = ICON_LABELS[n]||n;
+      b.dataset.icon = n;
+      b.innerHTML = iconSVG(n);
+      b.addEventListener('click', ()=>{
+        pickedIcon = n;
+        box.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x.dataset.icon===n));
+      });
+      box.appendChild(b);
+    });
+    box.querySelector('button[data-icon="link"]').classList.add('sel');
+  }
+
+  function renderAdminLinks(){
+    const box = el('admLinks');
+    box.innerHTML='';
+    el('linksCount').textContent = state.links.length + ' liên kết';
+    if(!state.links.length){
+      box.innerHTML = '<p class="empty">Chưa có liên kết. Thêm ở khung phía trên.</p>';
+      return;
+    }
+    state.links.forEach((l, idx)=>{
+      const row = document.createElement('div');
+      row.className='adm-item';
+      row.innerHTML =
+        '<span class="ai">'+iconSVG(l.icon)+'</span>'+
+        '<span class="am"><strong>'+esc(l.title)+'</strong><small><span class="tag">'+ (l.group==='products'?'SP':'DV') +'</span>'+esc(l.desc||l.url)+'</small></span>'+
+        '<span class="adm-acts">'+
+          '<button type="button" data-act="up" title="Lên">↑</button>'+
+          '<button type="button" data-act="down" title="Xuống">↓</button>'+
+          '<button type="button" data-act="edit" title="Sửa">✎</button>'+
+          '<button type="button" data-act="del" class="del" title="Xoá">✕</button>'+
+        '</span>';
+      row.addEventListener('click', ev=>{
+        const btn = ev.target.closest('button[data-act]');
+        if(!btn) return;
+        const act = btn.dataset.act;
+        if(act==='up' && idx>0){
+          const tmp = state.links[idx-1]; state.links[idx-1]=state.links[idx]; state.links[idx]=tmp;
+          save(); renderLinks(); renderAdminLinks();
+        }else if(act==='down' && idx<state.links.length-1){
+          const tmp = state.links[idx+1]; state.links[idx+1]=state.links[idx]; state.links[idx]=tmp;
+          save(); renderLinks(); renderAdminLinks();
+        }else if(act==='edit'){
+          fillLinkForm(l);
+        }else if(act==='del'){
+          state.links = state.links.filter(x=>x.id!==l.id);
+          if(editingId===l.id) resetLinkForm();
+          save(); renderLinks(); renderAdminLinks(); toast('Đã xoá liên kết');
+        }
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function fillLinkForm(l){
+    editingId = l.id;
+    pickedIcon = l.icon;
+    el('lfTitle').value = l.title;
+    el('lfDesc').value = l.desc;
+    el('lfUrl').value = l.url;
+    el('lfGroup').value = l.group;
+    el('lfBadge').value = l.badge || '';
+    el('lfTitleHeading').textContent = 'Sửa liên kết';
+    el('lfSave').textContent = 'Cập nhật';
+    document.querySelectorAll('#iconPicker button').forEach(b=>b.classList.toggle('sel', b.dataset.icon===l.icon));
+    const pane = el('pane-links');
+    if(pane) pane.scrollIntoView({block:'start', behavior:'smooth'});
+  }
+
+  function resetLinkForm(){
+    editingId = null;
+    el('lfTitle').value=''; el('lfDesc').value=''; el('lfUrl').value='';
+    el('lfGroup').value='products'; el('lfBadge').value='';
+    el('lfTitleHeading').textContent='Thêm liên kết mới';
+    el('lfSave').textContent='Lưu liên kết';
+    pickedIcon='link';
+    document.querySelectorAll('#iconPicker button').forEach(b=>b.classList.toggle('sel', b.dataset.icon==='link'));
+  }
+
+  function bindLinksAdmin(){
+    el('lfSave').addEventListener('click', ()=>{
+      const title = el('lfTitle').value.trim();
+      let url = el('lfUrl').value.trim();
+      if(!title){ toast('Nhập tiêu đề liên kết'); el('lfTitle').focus(); return; }
+      if(url && !/^(https?:|mailto:|tel:)/i.test(url)) url = 'https://' + url;
+      if(!url){ toast('Nhập URL liên kết'); el('lfUrl').focus(); return; }
+      const data = {
+        group: el('lfGroup').value,
+        title, desc: el('lfDesc').value.trim(), url,
+        icon: pickedIcon,
+        badge: el('lfBadge').value
+      };
+      if(editingId){
+        const l = state.links.find(x=>x.id===editingId);
+        if(l) Object.assign(l, normalizeLink(Object.assign({}, l, data), 0));
+        toast('Đã cập nhật liên kết');
+      }else{
+        state.links.push(normalizeLink(Object.assign({id:'l'+Date.now()}, data), state.links.length));
+        toast('Đã thêm liên kết');
+      }
+      save(); renderLinks(); renderAdminLinks(); resetLinkForm();
+    });
+    el('lfCancel').addEventListener('click', resetLinkForm);
+  }
+
+  /* ============================ ADMIN: APPS ============================ */
+  function renderSocialRows(){
+    const box = el('socialRows');
+    box.innerHTML='';
+    const order = ['telegram','zalo','tiktok','discord','youtube','music','facebook','instagram'];
+    order.forEach(k=>{
+      const s = state.socials[k] || {on:false,url:''};
+      const row = document.createElement('div');
+      row.className='soc-row';
+      row.innerHTML =
+        '<span class="si">'+iconSVG(k)+'</span>'+
+        '<span class="sn"><b>'+esc(ICON_LABELS[k]||k)+'</b><small>'+(s.on&&s.url?'Hiển thị trên trang':'Đang ẩn')+'</small></span>'+
+        '<button class="switch'+(s.on?' on':'')+'" data-sw type="button" aria-label="Bật tắt"></button>'+
+        '<input class="url-in" type="url" placeholder="https://..." value="'+esc(s.url||'')+'">';
+      const sw = row.querySelector('[data-sw]');
+      sw.addEventListener('click', ()=>{
+        state.socials[k].on = !state.socials[k].on;
+        sw.classList.toggle('on', state.socials[k].on);
+        row.querySelector('.sn small').textContent = (state.socials[k].on && state.socials[k].url) ? 'Hiển thị trên trang' : 'Đang ẩn';
+        save(); renderSocials();
+      });
+      const inp = row.querySelector('.url-in');
+      inp.addEventListener('change', ()=>{
+        let v = inp.value.trim();
+        if(v && !/^(https?:|mailto:|tel:)/i.test(v)){ v='https://'+v; inp.value=v; }
+        state.socials[k].url = v;
+        row.querySelector('.sn small').textContent = (state.socials[k].on && v) ? 'Hiển thị trên trang' : 'Đang ẩn';
+        save(); renderSocials();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  /* ============================ ADMIN: SETTINGS ============================ */
+  function bindSettings(){
+    el('savePin').addEventListener('click', ()=>{
+      const v = el('newPin').value.trim();
+      if(!/^\d{4,8}$/.test(v)){ toast('PIN phải là 4-8 chữ số'); return; }
+      state.pin = v; save(); el('newPin').value=''; toast('Đã đổi PIN');
+    });
+
+    el('expJson').addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'linkbio-backup.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+      toast('Đã xuất file JSON');
+    });
+
+    el('expHtml').addEventListener('click', ()=>{
+      try{
+        const html = buildPublishedHTML();
+        download('index.html', html, 'text/html;charset=utf-8');
+        toast('Đã xuất index.html — upload lên host là chạy');
+      }catch(e){
+        toast('Xuất file lỗi, thử tắt hiệu ứng rồi xuất lại');
+      }
+    });
+
+    el('impJson').addEventListener('click', ()=>{
+      try{
+        const raw = el('jsonArea').value.trim();
+        if(!raw){ toast('Dán JSON vào ô bên dưới'); return; }
+        const p = JSON.parse(raw);
+        if(!p || typeof p!=='object') throw new Error('bad');
+        const base = clone(DEFAULT_STATE);
+        base.profile = Object.assign(base.profile, p.profile||{});
+        base.socials = Object.assign(base.socials, p.socials||{});
+        base.links = Array.isArray(p.links) ? p.links.map(normalizeLink) : base.links;
+        base.pin = p.pin || base.pin;
+        state = base; save(); renderAll(); syncProfileInputs(); renderAdminLinks(); renderSocialRows(); setupAudio();
+        toast('Đã nhập cấu hình');
+      }catch(e){ toast('JSON không hợp lệ'); }
+    });
+
+    el('resetAll').addEventListener('click', ()=>{
+      state = clone(DEFAULT_STATE); save(); renderAll(); syncProfileInputs(); renderAdminLinks(); renderSocialRows(); setupAudio();
+      toast('Đã khôi phục mặc định');
+    });
+  }
+
+  /* ============================ AUTH ============================ */
+  let authed = false;
+
+  function openPin(){
+    el('pinInput').value='';
+    el('pinModal').classList.add('open');
+    setTimeout(()=>el('pinInput').focus(), 180);
+  }
+  function closePin(){ el('pinModal').classList.remove('open'); }
+
+  function tryPin(){
+    const v = el('pinInput').value.trim();
+    if(v === String(state.pin)){
+      authed = true;
+      closePin();
+      el('adminPanel').classList.add('open');
+      syncProfileInputs();
+      renderAdminLinks();
+      renderSocialRows();
+      toast('Xin chào admin');
+    }else{
+      const m = el('pinModal');
+      m.classList.add('shake');
+      setTimeout(()=>m.classList.remove('shake'), 420);
+      el('pinInput').value='';
+      toast('Sai mã PIN');
+    }
+  }
+
+  function bindAuth(){
+    el('fabAdmin').addEventListener('click', ()=>{
+      if(authed){ el('adminPanel').classList.toggle('open'); syncProfileInputs(); renderAdminLinks(); renderSocialRows(); }
+      else openPin();
+    });
+    el('pinOk').addEventListener('click', tryPin);
+    el('pinCancel').addEventListener('click', closePin);
+    el('pinInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryPin(); });
+    el('pinModal').addEventListener('click', e=>{ if(e.target===el('pinModal')) closePin(); });
+    el('apClose').addEventListener('click', ()=> el('adminPanel').classList.remove('open'));
+    document.addEventListener('keydown', e=>{
+      if(e.key==='Escape'){ closePin(); el('adminPanel').classList.remove('open'); }
+      if((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='a'){
+        e.preventDefault();
+        if(authed) el('adminPanel').classList.toggle('open'); else openPin();
+      }
+    });
+  }
+
+  /* ============================ MUSIC ============================ */
+  const audio = el('audio');
+  function setupAudio(){
+    if(state.profile.music){ audio.src = state.profile.music; } else { audio.removeAttribute('src'); }
+  }
+  el('fabMusic').addEventListener('click', ()=>{
+    if(!state.profile.music){
+      toast('Chưa có nhạc, thêm URL mp3 trong Admin → Hồ sơ');
+      return;
+    }
+    if(audio.paused){
+      audio.play().then(()=>{
+        el('fabMusic').classList.add('playing');
+        toast('▶ ' + (state.profile.musicName||'Đang phát'));
+      }).catch(()=> toast('Không phát được file nhạc này'));
+    }else{
+      audio.pause();
+      el('fabMusic').classList.remove('playing');
+      toast('⏸ Đã tạm dừng');
+    }
+  });
+  audio.addEventListener('ended', ()=> el('fabMusic').classList.remove('playing'));
+
+  /* ============================ FX: PARTICLES ============================ */
+  (function fx(){
+    const cv = el('fx');
+    const ctx = cv.getContext('2d');
+    let w=0,h=0,dpr=Math.min(window.devicePixelRatio||1, 2);
+    let parts=[];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize(){
+      w = cv.clientWidth; h = cv.clientHeight;
+      cv.width = Math.floor(w*dpr); cv.height = Math.floor(h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const count = reduce ? 0 : Math.min(90, Math.round(w*h/18000));
+      parts = Array.from({length:count}, ()=>({
+        x: Math.random()*w, y: Math.random()*h,
+        r: Math.random()*1.7+.5,
+        vx: (Math.random()-.5)*.18,
+        vy: -(Math.random()*.28+.05),
+        a: Math.random()*.55+.18,
+        tw: Math.random()*Math.PI*2
+      }));
+    }
+
+    function accent(){
+      const cs = getComputedStyle(document.documentElement);
+      return [cs.getPropertyValue('--a1').trim()||'#7c5cff', cs.getPropertyValue('--a2').trim()||'#22d3ee'];
+    }
+    let cols = accent();
+
+    function draw(){
+      if(!w || !h){ return; }
+      ctx.clearRect(0,0,w,h);
+      if(document.body.classList.contains('mesh-only') || document.body.classList.contains('no-particles')){
+        requestAnimationFrame(draw); return;
+      }
+      for(const p of parts){
+        p.x += p.vx; p.y += p.vy; p.tw += .02;
+        if(p.y < -10){ p.y = h+10; p.x = Math.random()*w; }
+        if(p.x < -10) p.x = w+10;
+        if(p.x > w+10) p.x = -10;
+        const tw = .65 + Math.sin(p.tw)*.35;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = (Math.random()>.996 ? cols[1] : cols[0]);
+        ctx.globalAlpha = p.a * tw;
+        ctx.shadowBlur = 10; ctx.shadowColor = cols[0];
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(draw);
+    setInterval(()=>{ cols = accent(); }, 4000);
+  })();
+
+  /* ============================ POINTER SPOTLIGHT ============================ */
+  (function pointer(){
+    if(window.matchMedia('(hover: none)').matches) return;
+    const sp = el('spotlight');
+    let raf = null, mx=0,my=0;
+    document.addEventListener('pointermove', e=>{
+      mx = e.clientX; my = e.clientY;
+      document.body.classList.add('has-pointer');
+      if(raf) return;
+      raf = requestAnimationFrame(()=>{
+        sp.style.transform = 'translate('+mx+'px,'+my+'px) translate(-50%,-50%)';
+        raf = null;
+      });
+    });
+    document.addEventListener('pointerleave', ()=> document.body.classList.remove('has-pointer'));
+  })();
+
+  /* ============================ BUILD PUBLISH FILE ============================ */
+  function buildPublishedHTML(){
+    const clone = document.documentElement.cloneNode(true);
+
+    // dọn DOM động do JS render
+    ['socials','linksProducts','linksServices'].forEach(function(id){
+      const n = clone.querySelector('#'+id);
+      if(n) n.innerHTML = '';
+    });
+    const av = clone.querySelector('#avatarImg');
+    if(av){ av.removeAttribute('src'); av.removeAttribute('alt'); }
+    const ab = clone.querySelector('#avatarBox');
+    if(ab) ab.removeAttribute('style');
+    const toastEl = clone.querySelector('#toast');
+    if(toastEl) toastEl.className = '';
+    clone.removeAttribute('style');
+    const bodyEl = clone.querySelector('body');
+    if(bodyEl) bodyEl.removeAttribute('class');
+
+    // chốt cấu hình vào DEFAULT_STATE của file mới
+    const scripts = clone.querySelectorAll('script');
+    const main = scripts.length ? scripts[scripts.length-1] : null;
+    if(main){
+      let code = main.textContent;
+      const marker = 'const DEFAULT_STATE = ';
+      const at = code.indexOf(marker);
+      if(at > -1){
+        let i = code.indexOf('{', at);
+        let depth = 0, end = -1;
+        for(let k=i; k<code.length; k++){
+          const ch = code[k];
+          if(ch === '{') depth++;
+          else if(ch === '}'){
+            depth--;
+            if(depth === 0){ end = k+1; break; }
+          }
+        }
+        if(end > -1){
+          const json = JSON.stringify(state, null, 2);
+          code = code.slice(0, at + marker.length) + json + code.slice(end);
+          main.textContent = code;
+        }
+      }
+    }
+
+    // đồng bộ chữ tĩnh để trang hiện đúng cả trước khi JS chạy
+    const setTxt = function(sel, val){ const n = clone.querySelector(sel); if(n) n.textContent = val; };
+    setTxt('#pName', state.profile.name || 'Link Bio');
+    setTxt('#pTagline', state.profile.tagline || '');
+    setTxt('#pStatus', state.profile.status || 'Đang hoạt động');
+    setTxt('#footName', state.profile.name || 'Link Bio');
+
+    return '<!DOCTYPE html>\n' + clone.outerHTML;
+  }
+
+  function download(name, text, type){
+    const blob = new Blob([text], {type: type||'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+  }
+
+  /* ============================ INIT ============================ */
+  function init(){
+    buildIconPicker();
+    bindProfile();
+    bindLinksAdmin();
+    bindSettings();
+    bindAuth();
+    renderAll();
+    syncProfileInputs();
+    renderAdminLinks();
+    renderSocialRows();
+    setupAudio();
+    if(state.profile.music){ /* chỉ nạp src, chờ người dùng bấm phát */ }
+  }
+  init();
+
+  /* expose để kiểm thử giao diện */
+  window.__lb = {
+    openAdmin: function(){ authed=true; el('adminPanel').classList.add('open'); syncProfileInputs(); renderAdminLinks(); renderSocialRows(); },
+    state: ()=> state,
+    build: buildPublishedHTML
+  };
+})();
+</script>
+</body>
+</html>
